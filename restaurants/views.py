@@ -23,11 +23,11 @@ def _photos(restaurant):
             for p in restaurant.photos.all()]
 
 
-def build_items(owner, now=None):
+def build_items(admin, now=None):
     now = now or timezone.now()
     # Prefetch photos without their image bytes.
     restaurants = Restaurant.objects.prefetch_related(Prefetch("photos", queryset=Photo.objects.defer("image")))
-    if not owner:
+    if not admin:
         restaurants = restaurants.filter(hidden=False)
     items = [catalog.item(r, _photos(r), now) for r in restaurants]
     items.sort(key=catalog.sort_key)
@@ -36,14 +36,14 @@ def build_items(owner, now=None):
 
 def index(request):
     maybe_refresh_async()
-    owner = is_admin(request)
+    admin = is_admin(request)
     now = timezone.now()
-    items = build_items(owner, now)
+    items = build_items(admin, now)
     visible = [i for i in items if not i["hidden"]]
     open_now = sum(1 for i in visible if i["st"][0] == "open")
     config = {
-        "owner": owner,
-        "ownerUrl": reverse("restaurants_owner", args=["__slug__"]),
+        "admin": admin,
+        "editUrl": reverse("restaurants_edit", args=["__slug__"]),
         "shortlistUrl": app_setting("restaurants", "shortlist_url", SHORTLIST_URL),
         "today": catalog.DAYS[(catalog.local_now(None, now).weekday() + 1) % 7],
         "lodge": catalog.LODGE,
@@ -69,7 +69,7 @@ def photo(request, pk):
 
 
 @require_POST
-def owner_update(request, slug):
+def admin_update(request, slug):
     if not is_admin(request):
         return JsonResponse({"error": "Sign in as an admin to edit restaurants."}, status=403)
     restaurant = get_object_or_404(Restaurant, slug=slug)

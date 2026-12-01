@@ -54,7 +54,7 @@ AMENITIES = [
 FILTER_GROUPS = [
     ("show", "Show", "and", [
         ("open", "Open now", "fa-door-open"),
-        ("pick", "Owner's picks", "fa-star"),
+        ("pick", "Our picks", "fa-star"),
     ]),
     ("meal", "Meal", "or", [
         ("coffee", "Coffee", "fa-mug-hot"),

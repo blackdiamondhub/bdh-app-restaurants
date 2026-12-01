@@ -340,7 +340,7 @@ class ViewTests(TestCase):
         self.r.save()
         self.photo = Photo.objects.create(restaurant=self.r, image=b"img", author="Jun")
         Restaurant.objects.filter(slug="powder-hounds").update(hidden=True, note="secret")
-        self.user = get_user_model().objects.create_user("owner", password="pw", is_staff=True)
+        self.user = get_user_model().objects.create_user("admin", password="pw", is_staff=True)
         self.member = get_user_model().objects.create_user("member", password="pw")
 
     def test_guest_page(self):
@@ -349,22 +349,22 @@ class ViewTests(TestCase):
         self.assertContains(r, "Bolacco Café")
         self.assertContains(r, reverse("restaurants_photo", args=[self.photo.pk]))
         self.assertNotContains(r, "Powder Hounds")
-        self.assertFalse(r.context["config"]["owner"])
+        self.assertFalse(r.context["config"]["admin"])
 
-    def test_owner_sees_hidden(self):
+    def test_admin_sees_hidden(self):
         self.client.force_login(self.user)
         r = self.client.get(self.url)
         self.assertContains(r, "Powder Hounds")
-        self.assertTrue(r.context["config"]["owner"])
+        self.assertTrue(r.context["config"]["admin"])
 
-    def test_non_admin_is_not_owner(self):
+    def test_non_staff_is_not_admin(self):
         self.client.force_login(self.member)
         r = self.client.get(self.url)
         self.assertNotContains(r, "Powder Hounds")
-        self.assertFalse(r.context["config"]["owner"])
+        self.assertFalse(r.context["config"]["admin"])
         hidden = Photo.objects.create(restaurant=Restaurant.objects.get(slug="powder-hounds"), image=b"x")
         self.assertEqual(self.client.get(reverse("restaurants_photo", args=[hidden.pk])).status_code, 404)
-        url = reverse("restaurants_owner", args=["bolacco-cafe"])
+        url = reverse("restaurants_edit", args=["bolacco-cafe"])
         r = self.client.post(url, json.dumps({"pick": True}), content_type="application/json")
         self.assertEqual(r.status_code, 403)
         self.r.refresh_from_db()
@@ -376,15 +376,15 @@ class ViewTests(TestCase):
         self.assertEqual(r["Content-Type"], "image/jpeg")
         self.assertIn("immutable", r["Cache-Control"])
 
-    def test_hidden_photo_is_owner_only(self):
+    def test_hidden_photo_is_admin_only(self):
         hidden = Photo.objects.create(restaurant=Restaurant.objects.get(slug="powder-hounds"), image=b"x")
         url = reverse("restaurants_photo", args=[hidden.pk])
         self.assertEqual(self.client.get(url).status_code, 404)
         self.client.force_login(self.user)
         self.assertEqual(self.client.get(url).status_code, 200)
 
-    def test_owner_update(self):
-        url = reverse("restaurants_owner", args=["bolacco-cafe"])
+    def test_admin_update(self):
+        url = reverse("restaurants_edit", args=["bolacco-cafe"])
         body = json.dumps({"pick": True, "note": "  Best coffee  ", "hidden": False})
         self.assertEqual(self.client.post(url, body, content_type="application/json").status_code, 403)
         self.client.force_login(self.user)
@@ -398,6 +398,11 @@ class ViewTests(TestCase):
         self.client.post(url, json.dumps({"pick": False}), content_type="application/json")
         self.r.refresh_from_db()
         self.assertEqual((self.r.pick, self.r.note), (False, "Best coffee"))
+        # A page still running the pre-2.1.0b2 script posts to the old URL.
+        self.client.post(url.replace("/edit/", "/owner/"), json.dumps({"pick": True}),
+                         content_type="application/json")
+        self.r.refresh_from_db()
+        self.assertTrue(self.r.pick)
 
     def test_homepage_status(self):
         open_now = local(2026, 11, 9, 12)
