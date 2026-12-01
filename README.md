@@ -2,7 +2,7 @@
 
 BlackDiamondHub plugin app: **Restaurants** — every place to eat in Sun Peaks
 with Google ratings, open-now status, photos, a clustered map, a guest
-shortlist (with "send to my phone" QR) and owner picks/notes.
+shortlist (with "send to my phone" QR) and our picks/notes, edited by an admin.
 
 ## Configuration
 
@@ -20,12 +20,12 @@ or `GOOGLE_PLACES_API_KEY`, and the link from `BDH_RESTAURANTS_SHORTLIST_URL`.
 ## Assistant tools
 
 The hub's assistant (e.g. the voice app) can look up places to eat through one read-only tool,
-offered in every mode (guest, dashboard and owner). The hub only offers it when `restaurants` is
+offered to both roles (guest and admin). The hub only offers it when `restaurants` is
 in its `assistant_apps` setting (Settings > Location > Assistant).
 
 | Tool | Params (all optional) | Answers |
 |---|---|---|
-| `find_restaurants` | `name` (one place, the guest's words: "masas", "the pizza place"), `food` (pizza, sushi, coffee, breakfast, dinner, après, takeout, delivery, reservations, patio, kids...), `when` (now, tonight, 7 pm, tomorrow morning, saturday dinner) | With `name`: its kind, status ("open until 10 pm", "closed, opens tomorrow at 11 am", "closed for the season"), today's hours (and the asked day's), phone, price, rating, takeout/delivery/reservations, distance, Google's summary and the owner's note. Without: up to 6 places (open first, then by rating) with status and hours, how many are open then, the rest by name, places closed for the season, and when nothing is open the next to open |
+| `find_restaurants` | `name` (one place, the guest's words: "masas", "the pizza place"), `food` (pizza, sushi, coffee, breakfast, dinner, après, takeout, delivery, reservations, patio, kids...), `when` (now, tonight, 7 pm, tomorrow morning, saturday dinner) | With `name`: its kind, status ("open until 10 pm", "closed, opens tomorrow at 11 am", "closed for the season"), today's hours (and the asked day's), phone, price, rating, takeout/delivery/reservations, distance, Google's summary and our note. Without: up to 6 places (open first, then by rating) with status and hours, how many are open then, the rest by name, places closed for the season, and when nothing is open the next to open |
 
 Names are matched loosely (case, accents, apostrophes, misheard words). `food` words map to the
 page's meal tags, categories and Google's attributes; other words search names and summaries
@@ -51,7 +51,7 @@ In the container the hub's environment variables are not visible to the app. Set
 
 ### Moving to a container
 
-The places, owner picks/notes and cached Google data and photos are rows in the app's tables
+The places, our picks/notes and cached Google data and photos are rows in the app's tables
 (photos are database blobs, there are no media files), so they move with the SDK's fixture tools:
 
 1. On the hub: `python -m bdh_sdk.appdata export restaurants -o restaurants.json`.
@@ -59,7 +59,7 @@ The places, owner picks/notes and cached Google data and photos are rows in the 
    `python -m bdh_sdk.runtime.manage import_app_data /data/restaurants.json --replace`
    (`--replace` drops the places the container's migrations seeded).
 
-Skipping the import only loses owner picks/notes and hidden flags: the seeded places come back and
+Skipping the import only loses our picks/notes and hidden flags: the seeded places come back and
 the next refresh refetches details and photos from Google.
 
 The container has no Django admin; add or remove places with
@@ -81,10 +81,10 @@ runtime, builds the app's image and smoke-tests it the way the supervisor runs i
   python -m bdh_sdk.runtime.manage refresh_restaurants --force    # in the container
   ```
 
-## Owner editing
+## Admin editing
 
-Signed-in users see an owner panel in each restaurant's details:
-**Owner's pick**, an **owner's note** (shown to guests, independent of the pick)
+Signed-in admins see an edit panel in each restaurant's details:
+**Our pick**, **our note** (shown to guests, independent of the pick)
 and **Hide from guests**. Places are added/removed in Django admin (they need a
 Google `place_id` for data).
 

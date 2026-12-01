@@ -109,17 +109,17 @@ body.rs-page{font-family:"Segoe UI",system-ui,sans-serif;color:#e8eef5;overflow:
 .sdlg h3{margin:0 0 6px;font-size:24px;font-weight:600}.sdlg p{opacity:.65;margin:0 0 18px;font-size:15px;line-height:1.45}
 .sdlg .qr{width:340px;height:340px;margin:0 auto}
 
-.owner{margin-top:18px;border:1px dashed rgba(124,196,255,.5);border-radius:14px;padding:14px 16px;background:rgba(124,196,255,.06)}
-.owner h4{margin:0 0 10px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#7cc4ff}
+.admin-edit{margin-top:18px;border:1px dashed rgba(124,196,255,.5);border-radius:14px;padding:14px 16px;background:rgba(124,196,255,.06)}
+.admin-edit h4{margin:0 0 10px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#7cc4ff}
 .tg{display:flex;align-items:center;gap:12px;font-size:15px;margin-bottom:10px;cursor:pointer}
 .tg .sw{width:44px;height:24px;border-radius:999px;background:#3a3a44;position:relative;flex:none}
 .tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
 .tg.on .sw{background:#5fd68b}.tg.on .sw::after{left:23px}
-.owner .nl{display:block;margin:14px 0 6px;font-size:14px;opacity:.85}.owner .nl small{opacity:.7}
-.owner textarea{width:100%;height:70px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:#e8eef5;
+.admin-edit .nl{display:block;margin:14px 0 6px;font-size:14px;opacity:.85}.admin-edit .nl small{opacity:.7}
+.admin-edit textarea{width:100%;height:70px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:#e8eef5;
   font:15px "Segoe UI",system-ui,sans-serif;padding:10px;resize:none}
-.owner .sv{all:unset;margin-top:8px;padding:8px 16px;border-radius:10px;background:#7cc4ff;color:#08131f;font-weight:700;font-size:14px;cursor:pointer}
-.owner .err{color:#ff9aac;font-size:13px;margin-left:10px}
+.admin-edit .sv{all:unset;margin-top:8px;padding:8px 16px;border-radius:10px;background:#7cc4ff;color:#08131f;font-weight:700;font-size:14px;cursor:pointer}
+.admin-edit .err{color:#ff9aac;font-size:13px;margin-left:10px}
 
 .bigmap{flex:1;border-radius:20px;margin-bottom:24px;border:1px solid rgba(255,255,255,.1);background:#111}
 .lpin{width:34px;height:34px;background:#fff;transform:rotate(45deg);border-radius:4px;display:grid;place-items:center;
@@ -232,7 +232,7 @@ body.rs-page{font-family:"Segoe UI",system-ui,sans-serif;color:#e8eef5;overflow:
   .dmaps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:14px;margin-bottom:10px;
     background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#7cc4ff;font-weight:600;font-size:15px;text-decoration:none}
   .save{margin-top:0}
-  .owner textarea{font-size:16px}
+  .admin-edit textarea{font-size:16px}
   .mxc{font-size:15px;padding:10px 16px}
   .sdlg{width:calc(100% - 28px);padding:22px;margin-bottom:auto;margin-top:auto}
   .sdlg .qr{width:260px;height:260px}

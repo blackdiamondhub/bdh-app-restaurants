@@ -25,18 +25,18 @@
   // Cleared only when a different stay begins. A list made with no stay showing
   // (early arrival, or HA unreachable) is adopted by the next stay instead.
   const stay = wrap.dataset.stay || "";
-  let list = [], owner = stay;
+  let list = [], listStay = stay;
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && Array.isArray(saved.list)) {
       const prev = saved.stay || "";
       if (!stay || !prev || prev === stay) {
         list = saved.list.filter(s => D[s]);
-        owner = stay || prev;
+        listStay = stay || prev;
       }
     }
   } catch (e) { /* ignore */ }
-  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({list, stay: owner})); } catch (e) { /* ignore */ } };
+  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({list, stay: listStay})); } catch (e) { /* ignore */ } };
   persist();
 
   function sync() {
@@ -98,10 +98,10 @@
       `<rect width="${n}" height="${n}" fill="#fff"/><g fill="${QR_INK}">${dots}${eyes}</g>` +
       `<svg x="${o}" y="${o}" width="${size}" height="${size}" viewBox="0 0 100 100">${MONOGRAM}</svg></svg>`;
   }
-  function ownerPanel(d) {
-    return `<div class="owner"><h4><i class="fas fa-user-pen"></i> Owner — only visible when signed in</h4>
-      <div class="tg${d.pick ? " on" : ""}" data-k="pick"><span class="sw"></span>Mark as <b>&nbsp;Owner's pick</b></div>
-      <label class="nl">Owner's note <small>(optional — shown to guests, with or without a pick)</small></label>
+  function adminPanel(d) {
+    return `<div class="admin-edit"><h4><i class="fas fa-user-pen"></i> Admin — only visible when signed in</h4>
+      <div class="tg${d.pick ? " on" : ""}" data-k="pick"><span class="sw"></span>Mark as <b>&nbsp;Our pick</b></div>
+      <label class="nl">Our note <small>(optional — shown to guests, with or without a pick)</small></label>
       <textarea maxlength="500" placeholder="e.g. 'Get the breakfast burrito' or 'Cash only'">${esc(d.note)}</textarea>
       <div class="tg${d.hidden ? " on" : ""}" data-k="hidden" style="margin-top:10px"><span class="sw"></span>Hide from guests</div>
       <button type="button" class="sv">Save</button><span class="err"></span></div>`;
@@ -110,7 +110,7 @@
     const d = D[s], ph = d.photos.length;
     dlg.dataset.slug = s;
     dlg.style.cssText = `--c1:${d.c1};--c2:${d.c2}`;
-    const note = d.pick || d.note ? `<div class="note${d.pick ? "" : " plain"}"><b><i class="fas ${d.pick ? "fa-star" : "fa-comment"}"></i> ${d.pick ? "Owner's pick" : "Owner's note"}</b>${esc(d.note)}</div>` : "";
+    const note = d.pick || d.note ? `<div class="note${d.pick ? "" : " plain"}"><b><i class="fas ${d.pick ? "fa-star" : "fa-comment"}"></i> ${d.pick ? "Our pick" : "Our note"}</b>${esc(d.note)}</div>` : "";
     dlg.innerHTML = `<div class="dh" style="${bg(d)}">${ph ? "" : `<i class="fas ${d.icon} big"></i>`}<div><h3>${esc(d.name)}</h3>` +
       `<div class="m">${d.label}${d.price ? " · " + d.price : ""} · ${stars(d.rating, null)}${d.count ? " (" + d.count.toLocaleString() + " reviews)" : ""}</div></div>` +
       `${ph && d.photos[0].by ? `<div class="credit">Photo: ${esc(d.photos[0].by)}</div>` : ""}<button type="button" class="dclose" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
@@ -119,7 +119,7 @@
         ${d.amen.length ? `<div class="amen">${d.amen.map(a => `<span><i class="fas ${a[0]}"></i>${a[1]}</span>`).join("")}</div>` : ""}
         <div class="hrs">${d.hours.map(h => `<div class="${h.startsWith(C.today) ? "today" : ""}">${esc(h)}</div>`).join("")}</div>
         ${ph > 1 ? `<div class="gal">${d.photos.slice(1).map((p, i) => `<div style="${bg(d, i + 1)}"></div>`).join("")}</div>` : ""}
-        ${C.owner ? ownerPanel(d) : ""}</div>
+        ${C.admin ? adminPanel(d) : ""}</div>
       <div class="dr">${d.loc ? '<button type="button" class="minw" aria-label="Expand map"><div class="mini" id="rs-mini"></div><span class="mxh"><i class="fas fa-expand"></i> Expand</span></button>' : ""}<div class="qr">${qrSvg(d.maps.replace(/&g_mp=[^&]*/, ""))}</div>
         <div class="cap">Scan for directions, menu &amp; reviews on your phone</div>` +
         `<a class="dmaps" href="${esc(d.maps)}" target="_blank" rel="noopener"><i class="fas fa-diamond-turn-right"></i> Directions &amp; reviews</a><button type="button" class="save"></button></div>`;
@@ -136,11 +136,11 @@
     if (e.target.closest(".save")) return toggle(dlg.dataset.slug);
     const tg = e.target.closest(".tg");
     if (tg) return tg.classList.toggle("on");
-    if (e.target.closest(".sv")) saveOwner(dlg.dataset.slug);
+    if (e.target.closest(".sv")) saveEdit(dlg.dataset.slug);
   });
 
-  async function saveOwner(s) {
-    const o = dlg.querySelector(".owner"), err = o.querySelector(".err");
+  async function saveEdit(s) {
+    const o = dlg.querySelector(".admin-edit"), err = o.querySelector(".err");
     const body = {
       pick: o.querySelector('[data-k="pick"]').classList.contains("on"),
       hidden: o.querySelector('[data-k="hidden"]').classList.contains("on"),
@@ -148,7 +148,7 @@
     };
     err.textContent = "";
     try {
-      const r = await fetch(C.ownerUrl.replace("__slug__", s), {
+      const r = await fetch(C.editUrl.replace("__slug__", s), {
         method: "POST", headers: {"Content-Type": "application/json", "X-CSRFToken": window.RS_CSRF},
         body: JSON.stringify(body), credentials: "same-origin",
       });
@@ -160,7 +160,7 @@
       card.dataset.tags = d.tags;
       const pick = art.querySelector(".pick");
       if (pick) pick.remove();
-      if (d.pick) art.insertAdjacentHTML("afterbegin", '<span class="pick"><i class="fas fa-star"></i> Owner\'s pick</span>');
+      if (d.pick) art.insertAdjacentHTML("afterbegin", '<span class="pick"><i class="fas fa-star"></i> Our pick</span>');
       if (bigM[s]) bigM[s].setIcon(rIcon(d));
       applyF();
       open_(s);

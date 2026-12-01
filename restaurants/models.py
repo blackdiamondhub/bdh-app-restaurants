@@ -16,8 +16,8 @@ class Restaurant(models.Model):
         "Google place ID", max_length=200, blank=True,
         help_text="Leave blank for places Google doesn't list.",
     )
-    pick = models.BooleanField("Owner's pick", default=False)
-    note = models.TextField("Owner's note", blank=True, help_text="Shown to guests in the details view.")
+    pick = models.BooleanField("Our pick", default=False)
+    note = models.TextField("Our note", blank=True, help_text="Shown to guests in the details view.")
     hidden = models.BooleanField(default=False, help_text="Hide from guests.")
     data = models.JSONField(default=dict, blank=True, help_text="Place details from Google.")
     fetched_at = models.DateTimeField(null=True, blank=True)

@@ -466,7 +466,7 @@ def _one(r, local, when):
         "offers": _join(offers),
         "distance": f"{km:.1f} km from the lodge" if km else None,
         "about": _about(r),
-        "owner_note": r.note,
+        "our_note": r.note,
     })
     return _compact(entry)
 
