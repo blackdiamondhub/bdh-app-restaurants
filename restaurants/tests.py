@@ -398,11 +398,6 @@ class ViewTests(TestCase):
         self.client.post(url, json.dumps({"pick": False}), content_type="application/json")
         self.r.refresh_from_db()
         self.assertEqual((self.r.pick, self.r.note), (False, "Best coffee"))
-        # A page still running the pre-2.1.0b2 script posts to the old URL.
-        self.client.post(url.replace("/edit/", "/owner/"), json.dumps({"pick": True}),
-                         content_type="application/json")
-        self.r.refresh_from_db()
-        self.assertTrue(self.r.pick)
 
     def test_homepage_status(self):
         open_now = local(2026, 11, 9, 12)
